@@ -7,6 +7,7 @@
  * @contact  group@swoft.org
  * @license  https://github.com/swoft-cloud/swoft/blob/master/LICENSE
  */
+
 namespace Swoft\Event;
 
 use ArrayAccess;
@@ -49,7 +50,7 @@ class Event implements EventInterface, ArrayAccess, Serializable
 
     /**
      * @param string $name
-     * @param array  $params
+     * @param array $params
      *
      * @return Event
      */
@@ -60,7 +61,7 @@ class Event implements EventInterface, ArrayAccess, Serializable
 
     /**
      * @param string $name
-     * @param array  $params
+     * @param array $params
      *
      * @throws InvalidArgumentException
      */
@@ -170,7 +171,7 @@ class Event implements EventInterface, ArrayAccess, Serializable
      * add a argument
      *
      * @param string $name
-     * @param mixed  $value
+     * @param mixed $value
      *
      * @return $this
      * @throws InvalidArgumentException
@@ -188,7 +189,7 @@ class Event implements EventInterface, ArrayAccess, Serializable
      * Set a argument
      *
      * @param string $name
-     * @param mixed  $value
+     * @param mixed $value
      *
      * @return $this
      * @throws  InvalidArgumentException  If the argument name is null.
@@ -206,7 +207,7 @@ class Event implements EventInterface, ArrayAccess, Serializable
 
     /**
      * @param int|string $key
-     * @param mixed      $default
+     * @param mixed $default
      *
      * @return mixed
      */
@@ -286,6 +287,14 @@ class Event implements EventInterface, ArrayAccess, Serializable
     }
 
     /**
+     * @return array{string: string}
+     */
+    public function __serialize()
+    {
+        return ['string' => $this->serialize()];
+    }
+
+    /**
      * Unserialize the event.
      *
      * @param string $serialized The serialized event.
@@ -299,6 +308,19 @@ class Event implements EventInterface, ArrayAccess, Serializable
             $this->params,
             $this->stopPropagation
         ] = unserialize($serialized, ['allowed_classes' => false]);
+    }
+
+    /**
+     * @param array{string: string} $serialized
+     * @return void
+     * @throws \Exception
+     */
+    public function __unserialize(array $serialized)
+    {
+        if (!isset($serialized['string'])) {
+            throw new \Exception('The serialized data must be a string.');
+        }
+        $this->unserialize($serialized['string']);
     }
 
     /**
@@ -320,7 +342,7 @@ class Event implements EventInterface, ArrayAccess, Serializable
      *
      * @return  mixed  The argument value or null if not existing.
      */
-    public function offsetGet($name)
+    public function offsetGet($name): mixed
     {
         return $this->getParam($name);
     }
@@ -328,8 +350,8 @@ class Event implements EventInterface, ArrayAccess, Serializable
     /**
      * Set the value of an event argument.
      *
-     * @param string $name  The argument name.
-     * @param mixed  $value The argument value.
+     * @param string $name The argument name.
+     * @param mixed $value The argument value.
      *
      * @return  void
      * @throws InvalidArgumentException
